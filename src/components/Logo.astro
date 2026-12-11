@@ -1,0 +1,9 @@
+---
+// Původní ručně psané logo Nakvetlo, převedené do SVG (public/brand).
+// Vykresluje se přes CSS mask → barva = currentColor, soubor se cachuje napříč stránkami.
+interface Props { variant?: 'wordmark' | 'badge'; class?: string; }
+const { variant = 'wordmark', class: cls = '' } = Astro.props;
+const ratio = variant === 'wordmark' ? '197.2 / 54' : '399.3 / 438.5';
+---
+<span role="img" aria-label="Nakvetlo.cz" class:list={['block bg-current', cls]}
+  style={`aspect-ratio:${ratio};mask:url(/brand/${variant}.svg) center/contain no-repeat;-webkit-mask:url(/brand/${variant}.svg) center/contain no-repeat`}></span>

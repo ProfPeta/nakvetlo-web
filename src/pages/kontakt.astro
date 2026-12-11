@@ -44,7 +44,7 @@ const input = 'mt-1.5 w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 
       </div>
       <p class="mt-5 text-xs text-ink-soft">Odesláním souhlasíte se <a href="/ochrana-osobnich-udaju" class="link-u">zpracováním osobních údajů</a> za účelem vyřízení dotazu.</p>
       <div class="mt-6 flex flex-wrap items-center gap-4">
-        <button class="btn-primary" type="submit">Odeslat zprávu</button>
+        <button class="btn-primary min-w-44" type="submit"><span class="morph">Odeslat zprávu</span></button>
         <p class="form-status text-sm" role="status" aria-live="polite"></p>
       </div>
     </form>
@@ -62,14 +62,18 @@ const input = 'mt-1.5 w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
-    btn.disabled = true; status.textContent = 'Odesílám…';
+    const label = btn.querySelector('.morph')!;
+    // Výměna textu přes krátký blur – čte se jako jedna proměna, ne dvě různá tlačítka
+    const setLabel = (t: string) => { label.classList.add('is-swapping'); setTimeout(() => { label.textContent = t; label.classList.remove('is-swapping'); }, 120); };
+    btn.disabled = true; setLabel('Odesílám…'); status.textContent = '';
     try {
       const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.message);
-      form.reset(); status.textContent = 'Děkujeme! Ozveme se co nejdříve.';
+      form.reset(); setLabel('Odesláno ✓'); status.textContent = 'Děkujeme! Ozveme se co nejdříve.';
+      setTimeout(() => setLabel('Odeslat zprávu'), 4000);
     } catch {
-      status.textContent = 'Zprávu se nepodařilo odeslat. Zavolejte nám prosím na 737 905 005.';
+      setLabel('Odeslat znovu'); status.textContent = 'Zprávu se nepodařilo odeslat. Zavolejte nám prosím na 737 905 005.';
     } finally { btn.disabled = false; }
   });
 </script>

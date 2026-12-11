@@ -49,6 +49,7 @@ const florist = {
 <html lang="cs">
 <head>
   <meta charset="utf-8" />
+  <script is:inline>document.documentElement.classList.add("js")</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
@@ -71,5 +72,16 @@ const florist = {
   <Header />
   <main id="obsah"><slot /></main>
   <Footer />
+  <script>
+    // Odhalení při scrollu – jednou, s předstihem 10 % výšky okna
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+    const header = document.querySelector('.site-header');
+    const onScroll = () => header?.classList.toggle('is-scrolled', scrollY > 8);
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  </script>
 </body>
 </html>

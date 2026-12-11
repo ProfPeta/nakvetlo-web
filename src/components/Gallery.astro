@@ -1,29 +1,69 @@
 ---
 // Masonry galerie + lightbox přes nativní <dialog>. Bez knihoven.
+// Šipky / swipe přepínají fotky okamžitě (opakovaná akce = bez animace).
 import { Image, getImage } from 'astro:assets';
 interface Props { images: ImageMetadata[]; alt: string; }
 const { images, alt } = Astro.props;
 const large = await Promise.all(images.map((src) => getImage({ src, width: 1400, format: 'webp' })));
+const navBtn = 'absolute top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-paper/90 text-ink transition-transform duration-150 active:scale-95';
 ---
 <div class="gallery columns-2 gap-3 sm:gap-4 lg:columns-3 [&>*]:mb-3 sm:[&>*]:mb-4">
   {images.map((img, i) => (
-    <button type="button" class="block w-full break-inside-avoid overflow-hidden rounded-2xl bg-paper-2" data-full={large[i].src} aria-label={`Zvětšit fotku ${i + 1}`}>
-      <Image src={img} alt={`${alt} – ukázka ${i + 1}`} widths={[360, 540, 720]} sizes="(min-width: 1024px) 33vw, 50vw" class="w-full transition-transform duration-500 hover:scale-[1.03]" />
+    <button type="button" class="group block w-full break-inside-avoid overflow-hidden rounded-2xl bg-paper-2" data-full={large[i].src} data-reveal style={`--i:${i % 3}`} aria-label={`Zvětšit fotku ${i + 1}`}>
+      <Image src={img} alt={`${alt} – ukázka ${i + 1}`} widths={[360, 540, 720]} sizes="(min-width: 1024px) 33vw, 50vw"
+        class="w-full transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.03]" />
     </button>
   ))}
 </div>
-<dialog class="lightbox m-auto max-h-[92dvh] max-w-[92vw] bg-transparent p-0 backdrop:bg-ink/85 backdrop:backdrop-blur-sm">
-  <form method="dialog" class="relative">
-    <img src="" alt="" class="max-h-[92dvh] max-w-[92vw] rounded-xl object-contain" />
-    <button class="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full bg-paper/90 text-ink" aria-label="Zavřít">✕</button>
-  </form>
+<dialog class="lightbox m-auto max-h-none max-w-none overflow-visible bg-transparent p-0" aria-label={`Galerie – ${alt}`}>
+  <div class="relative flex h-[100dvh] w-screen items-center justify-center p-4 sm:p-14">
+    <img src="" alt="" class="max-h-full max-w-full touch-pan-y select-none rounded-xl object-contain shadow-2xl" draggable="false" />
+    <button type="button" data-prev class={`${navBtn} left-3 sm:left-6`} aria-label="Předchozí fotka">‹</button>
+    <button type="button" data-next class={`${navBtn} right-3 sm:right-6`} aria-label="Další fotka">›</button>
+    <button type="button" data-close autofocus class="absolute right-3 top-3 flex size-11 items-center justify-center rounded-full bg-paper/90 text-ink transition-transform duration-150 active:scale-95 sm:right-6 sm:top-6" aria-label="Zavřít">✕</button>
+    <p data-count class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-ink/60 px-3 py-1 text-sm tabular-nums text-paper"></p>
+  </div>
 </dialog>
 <script>
   document.querySelectorAll<HTMLElement>('.gallery').forEach((g) => {
     const dlg = g.nextElementSibling as HTMLDialogElement;
     const img = dlg.querySelector('img')!;
-    g.querySelectorAll<HTMLButtonElement>('button[data-full]').forEach((b) =>
-      b.addEventListener('click', () => { img.src = b.dataset.full!; img.alt = b.querySelector('img')?.alt ?? ''; dlg.showModal(); }));
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    const count = dlg.querySelector('[data-count]')!;
+    const items = [...g.querySelectorAll<HTMLButtonElement>('button[data-full]')];
+    let idx = 0;
+
+    const show = (i: number) => {
+      idx = (i + items.length) % items.length;
+      const b = items[idx];
+      img.classList.add('is-loading');
+      img.onload = () => img.classList.remove('is-loading');
+      img.src = b.dataset.full!;
+      img.alt = b.querySelector('img')?.alt ?? '';
+      count.textContent = `${idx + 1} / ${items.length}`;
+      // přednačíst sousední fotky
+      [idx + 1, idx - 1].forEach((j) => { const n = items[(j + items.length) % items.length]; new Image().src = n.dataset.full!; });
+    };
+
+    items.forEach((b, i) => b.addEventListener('click', () => { show(i); dlg.showModal(); }));
+    dlg.querySelector('[data-prev]')!.addEventListener('click', () => show(idx - 1));
+    dlg.querySelector('[data-next]')!.addEventListener('click', () => show(idx + 1));
+    dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+    // klik mimo fotku zavře
+    dlg.addEventListener('click', (e) => { if ((e.target as HTMLElement).matches('dialog, dialog > div')) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(idx + 1);
+      if (e.key === 'ArrowLeft') show(idx - 1);
+    });
+    dlg.addEventListener('close', () => items[idx]?.focus({ preventScroll: true }));
+
+    // Swipe: stačí rychlé švihnutí (rychlost > 0.11 px/ms) nebo 60 px
+    let x0 = 0, t0 = 0, pid: number | null = null;
+    img.addEventListener('pointerdown', (e) => { if (pid !== null) return; pid = e.pointerId; x0 = e.clientX; t0 = performance.now(); img.setPointerCapture(e.pointerId); });
+    img.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== pid) return; pid = null;
+      const dx = e.clientX - x0, v = Math.abs(dx) / (performance.now() - t0);
+      if (Math.abs(dx) > 60 || (Math.abs(dx) > 10 && v > 0.11)) show(idx + (dx < 0 ? 1 : -1));
+    });
+    img.addEventListener('pointercancel', () => (pid = null));
   });
 </script>

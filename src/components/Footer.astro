@@ -1,12 +1,14 @@
 ---
 import { site, hoursSummary, services } from '../data/site';
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 const year = new Date().getFullYear();
 ---
-<footer class="mt-24 bg-brand text-paper/80">
-  <div class="container-x grid gap-12 py-16 md:grid-cols-12">
+<footer class="relative mt-24 overflow-hidden bg-brand text-paper/80">
+  <Logo variant="badge" class="pointer-events-none absolute -right-24 -top-16 w-[420px] text-paper/[0.06]" />
+  <div class="container-x relative grid gap-12 py-16 md:grid-cols-12">
     <div class="md:col-span-4">
-      <p class="font-display text-4xl italic text-paper">Nakvetlo<span class="text-peony-soft not-italic">.</span></p>
+      <Logo class="h-14 text-paper" />
       <p class="mt-4 max-w-xs">{site.tagline}. Kytice, rostliny, věnce a floristika na každou příležitost.</p>
       <div class="mt-6 flex gap-3">
         <a href={site.social.instagram} class="flex size-10 items-center justify-center rounded-full border border-paper/25 hover:bg-paper/10" aria-label="Instagram"><Icon name="instagram" class="size-5" /></a>

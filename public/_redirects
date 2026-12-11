@@ -1,0 +1,12 @@
+# Cloudflare Pages / Netlify – skutečné 301 ze starých URL (WebRedakce)
+/vitejte-na-strankach-kvetinarstvi-nakvetlocz /#o-nas 301
+/nabidka-sluzeb /sluzby 301
+/nabidka-sluzeb/rezane-a-darkove-balene-kvetiny /sluzby/kytice 301
+/nabidka-sluzeb/pokojove-kvetiny /sluzby/pokojove-rostliny 301
+/nabidka-sluzeb/dekoracni-vence /sluzby/dekoracni-vence 301
+/nabidka-sluzeb/kvetinova-aranz /sluzby/aranzmany 301
+/nabidka-sluzeb/trvanliva-aranz-a-susina /sluzby/susene-kvetiny 301
+/nabidka-sluzeb/svatebni-kvetiny /sluzby/svatby 301
+/nabidka-sluzeb/smutecni-kvetiny /sluzby/smutecni-floristika 301
+/nabidka-sluzeb/advent /sluzby/advent 301
+/fotogalerie /galerie 301

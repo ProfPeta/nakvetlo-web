@@ -21,6 +21,10 @@
   --color-sage-soft: #dfe5d6;
 
   --radius-arch: 999px 999px 1.25rem 1.25rem;
+
+  /* Motion – silné custom křivky, vestavěné CSS easingy jsou příliš měkké */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @layer base {
@@ -41,16 +45,78 @@
   ::selection { background: var(--color-peony-soft); }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    *, *::before, *::after { animation: none !important; transition: none !important; }
+    *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; }
   }
 }
 
 @utility container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
 @utility eyebrow { font-family: var(--font-sans); font-variation-settings: normal; letter-spacing: 0.18em; @apply text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft; }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-medium transition-[background-color,color,transform] duration-200 active:scale-[0.98];
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-medium select-none;
+  /* Barva: klidné `ease`; stisk: rychlý ease-out, aby tlačítko „poslouchalo“ */
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 160ms var(--ease-out);
+  &:active { transform: scale(0.97); }
 }
 @utility btn-primary { @apply btn bg-brand text-paper hover:bg-brand-2; }
 @utility btn-ghost { @apply btn border border-ink/15 text-ink hover:bg-ink/5; }
 @utility btn-light { @apply btn bg-paper text-brand hover:bg-white; }
 @utility link-u { @apply underline decoration-ink/25 underline-offset-4 transition-colors hover:decoration-peony; }
+
+/* ---------- Motion ---------- */
+
+/* Odhalení při scrollu – jen s JS (html.js) a bez reduced-motion. Jednou, žádné opakování. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 60ms);
+  }
+  html.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+  /* Fotky se „rozbalí“ zdola – clip-path běží na GPU */
+  html.js [data-reveal='clip'] {
+    opacity: 1; transform: none;
+    clip-path: inset(0 0 100% 0 round 1.25rem);
+    transition: clip-path 900ms var(--ease-in-out);
+  }
+  html.js [data-reveal='clip'].is-in { clip-path: inset(0 0 0 0 round 1.25rem); }
+
+  /* Hero text při načtení: krátký stagger 50 ms */
+  .hero-in > * { animation: hero-in 700ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms + 80ms); }
+  @keyframes hero-in { from { opacity: 0; transform: translateY(10px); } }
+}
+
+/* Mobilní menu: vyjede z rohu, kde je tlačítko (origin-aware), zavření rychlejší než otevření */
+.menu-panel {
+  transform-origin: top right;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+@starting-style { details[open] .menu-panel { opacity: 0; transform: scale(0.96) translateY(-4px); } }
+
+/* Lightbox: modal zůstává vycentrovaný, vstup 240 ms, výstup 150 ms */
+dialog.lightbox {
+  opacity: 0; transform: scale(0.96);
+  transition: opacity 150ms ease, transform 150ms var(--ease-out), overlay 150ms allow-discrete, display 150ms allow-discrete;
+}
+dialog.lightbox[open] { opacity: 1; transform: none; transition-duration: 240ms; }
+@starting-style { dialog.lightbox[open] { opacity: 0; transform: scale(0.96); } }
+dialog.lightbox::backdrop { background: rgb(43 26 16 / 0); transition: background-color 240ms ease, overlay 240ms allow-discrete, display 240ms allow-discrete; }
+dialog.lightbox[open]::backdrop { background: rgb(28 17 10 / 0.94); }
+@starting-style { dialog.lightbox[open]::backdrop { background: rgb(43 26 16 / 0); } }
+/* Přepínání šipkami (klávesnice) je okamžité – žádná animace u opakovaných akcí */
+.lightbox img { transition: opacity 120ms ease; }
+.lightbox img.is-loading { opacity: 0.4; }
+
+/* Hlavička: stín až po odscrollování */
+.site-header { transition: box-shadow 200ms ease, background-color 200ms ease; }
+.site-header.is-scrolled { box-shadow: 0 1px 0 rgb(43 26 16 / 0.08), 0 8px 24px -12px rgb(43 26 16 / 0.18); }
+
+/* Tlačítko formuláře – stavová změna textu s jemným blurem, ať to nevypadá jako dvě věci přes sebe */
+.morph { transition: filter 200ms ease, opacity 200ms ease; }
+.morph.is-swapping { filter: blur(3px); opacity: 0.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel, dialog.lightbox, dialog.lightbox::backdrop { transition-property: opacity, background-color; }
+  .btn:active { transform: none; }
+}

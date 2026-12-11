@@ -1,6 +1,6 @@
 # Nakvetlo.cz – redesign: rešerše a rozhodnutí
 
-_Stav k 11. 12. 2026_
+_Stav k 11. 12. 2026 · v0.2_
 
 ## 1. Audit současného webu
 | Problém | Dopad |
@@ -67,20 +67,39 @@ _Stav k 11. 12. 2026_
 - `/sluzby` a 8 detailů služeb (text, galerie s lightboxem, CTA)
 - `/galerie`, `/kontakt` (formulář), `/ochrana-osobnich-udaju`, `/404`
 
+## 6b. Rozhodnutí klienta (11. 12. 2026)
+- **Objednávky:** jen poptávkový formulář a Wolt. Ceny na webu **neuvádíme**.
+- **Rozvoz:** výhradně Wolt. Na úvodu je samostatná sekce, CTA v hero a na stránce kytic.
+- **Brand:** zachovat původní ručně psané logo. Převedeno do SVG (potrace z originálních PNG): `public/brand/wordmark.svg` a `badge.svg`. Vykresluje se přes CSS mask, takže jde přebarvit.
+- **Provoz:** web spravuje Better Digital přes git, bez CMS. Hosting Cloudflare Pages (`public/_redirects` pro 301, `_headers` pro cache).
+
+## 6c. Motion (principy E. Kowalského)
+- Vlastní křivky `--ease-out` a `--ease-in-out`, nikde se nepoužívá `ease-in` ani `transition: all`.
+- Tlačítka mají při stisku `scale(0.97)` za 160 ms. Hover efekty běží jen na zařízeních s myší (Tailwind 4 `hover:`).
+- Mobilní menu vyjíždí z rohu, kde je tlačítko (`transform-origin: top right`). Je ve vstupní fázi `@starting-style`, zavírá se klikem mimo nebo Escape.
+- Lightbox:
+  - vstup 240 ms, výstup 150 ms
+  - šipky a klávesy přepínají fotky okamžitě, bez animace
+  - swipe reaguje na rychlost švihnutí (> 0,11 px/ms), ne jen na ujetou vzdálenost
+- Odhalení při scrollu: jednou, stagger 60 ms, fotky se odhalují přes `clip-path`. Respektuje `prefers-reduced-motion`.
+- Tlačítko formuláře mění text přes krátký blur, takže změna stavu působí jako jedna proměna.
+
 ## 7. Otázky pro klienta (před spuštěním)
-1. Logo ve vektoru (SVG/AI)? Zatím je místo něj typografický wordmark.
-2. Rozvozy mimo Wolt (vlastní, svatby, pohřby)? Zdarma od nějaké částky?
-3. Smí se zveřejnit ceny („kytice od 650 Kč“)?
-4. Fotky prodejny a týmu pro sekci O nás (zvyšuje důvěru)
-5. Firemní zákazníci (pravidelné květiny do kanceláří)? Potenciální nová sekce.
-6. Kdo bude web aktualizovat → podle toho CMS
+1. Má klient originální vektorové logo? Trasovaná verze je věrná, ale originál je vždy lepší.
+2. Fotky prodejny a týmu pro sekci O nás (zvyšuje důvěru)
+3. Firemní zákazníci (pravidelné květiny do kanceláří)? Potenciální nová sekce.
+4. Web3Forms access key pro info@nakvetlo.cz (registrace na e-mail klienta)
 
 ## 8. Roadmapa
-- **Fáze 1 (teď):** dodělat texty s klientem, Web3Forms klíč, deploy na Cloudflare Pages, přepnout DNS, Google Search Console.
+- **Fáze 1 (teď):**
+  - odsouhlasit texty s klientem
+  - Web3Forms klíč
+  - Cloudflare Pages napojit na GitHub (build `npm run build`, výstup `dist`)
+  - přepnout DNS
+  - Google Search Console a Google Business Profile
 - **Fáze 2:**
-  - Keystatic CMS
   - recenze z Google na webu
   - Instagram feed
   - landing pages „Květiny Vokovice / Ruzyně / letiště“
   - stránka pro firmy
-- **Fáze 3:** online objednávka kytice (výběr velikosti a ceny, datum, platba přes GoPay nebo Stripe). Dává smysl až s vlastním rozvozem.
+- **Fáze 3:** pouze pokud vznikne vlastní rozvoz – online objednávka s platbou.

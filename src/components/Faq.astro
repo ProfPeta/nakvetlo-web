@@ -1,0 +1,25 @@
+---
+import { faq } from '../data/faq';
+---
+<div class="divide-y divide-ink/10 border-y border-ink/10">
+  {faq.map((f, i) => (
+    <details class="faq group" data-reveal style={`--i:${i}`}>
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium [&::-webkit-details-marker]:hidden">
+        {f.q}
+        <span class="relative size-4 shrink-0 text-ink-soft" aria-hidden="true">
+          <span class="absolute left-0 top-1/2 h-px w-4 bg-current"></span>
+          <span class="absolute left-1/2 top-0 h-4 w-px bg-current transition-transform duration-200 ease-[var(--ease-out)] group-open:rotate-90"></span>
+        </span>
+      </summary>
+      <p class="faq-body max-w-2xl pb-6 text-ink-soft">{f.a}</p>
+    </details>
+  ))}
+</div>
+<style>
+  /* Plynulé rozbalení tam, kde to prohlížeč umí (interpolate-size); jinde okamžitě */
+  @supports (interpolate-size: allow-keywords) {
+    .faq { interpolate-size: allow-keywords; }
+    .faq::details-content { height: 0; overflow: clip; transition: height 240ms var(--ease-out), content-visibility 240ms allow-discrete; }
+    .faq[open]::details-content { height: auto; }
+  }
+</style>

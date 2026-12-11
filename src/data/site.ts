@@ -21,9 +21,8 @@ export const site = {
     instagram: 'https://www.instagram.com/nakvetlo.cz/',
     facebook: 'https://www.facebook.com/nakvetlo',
   },
-  // Rozvoz zajišťuje Wolt (hodnocení 9,4/10). Ceny ověřeny na Woltu 12/2026 – před spuštěním potvrdit s klientem.
+  // Rozvoz zajišťuje výhradně Wolt. Ceny na webu záměrně neuvádíme (rozhodnutí klienta).
   wolt: 'https://wolt.com/cs/cze/prague/venue/nakvetlo',
-  priceFrom: { bouquet: 650, box: 450 },
 } as const;
 
 // 0 = neděle … 6 = sobota
