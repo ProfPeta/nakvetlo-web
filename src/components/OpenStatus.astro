@@ -1,0 +1,52 @@
+---
+// „Teď otevřeno / zavřeno“ – počítá se v prohlížeči podle pražského času.
+// Bez JS se zobrazí jen neutrální text s odkazem na otevírací dobu.
+import { weeklyHours, specialHours } from '../data/site';
+interface Props { class?: string; tone?: 'dark' | 'light'; }
+const { class: cls = '', tone = 'dark' } = Astro.props;
+---
+<a href="/kontakt#oteviraci-doba" class:list={['open-status inline-flex items-center gap-2 text-sm', tone === 'light' ? 'text-paper/90' : 'text-ink-soft', cls]}
+   data-weekly={JSON.stringify(weeklyHours)} data-special={JSON.stringify(specialHours)}>
+  <span class="dot size-2 rounded-full bg-current opacity-50"></span>
+  <span class="label">Otevírací doba</span>
+</a>
+
+<script>
+  const fmt = new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', weekday: 'short', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const dayIdx: Record<string, number> = { ne: 0, po: 1, út: 2, st: 3, čt: 4, pá: 5, so: 6 };
+  const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const human = (t: string) => t.replace(/^0/, '');
+
+  function partsFor(d: Date) {
+    const p = Object.fromEntries(fmt.formatToParts(d).map((x) => [x.type, x.value]));
+    return { dow: dayIdx[p.weekday.replace('.', '')], key: `${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute };
+  }
+
+  function render(el: HTMLElement) {
+    const weekly = JSON.parse(el.dataset.weekly!);
+    const special = JSON.parse(el.dataset.special!);
+    const hoursFor = (d: Date) => { const p = partsFor(d); return p.key in special ? special[p.key] : weekly[p.dow]; };
+    const now = new Date();
+    const { min } = partsFor(now);
+    const today = hoursFor(now);
+    const label = el.querySelector('.label')!;
+    const dot = el.querySelector('.dot') as HTMLElement;
+    if (today && min >= toMin(today[0]) && min < toMin(today[1])) {
+      label.textContent = `Teď otevřeno · do ${human(today[1])}`;
+      dot.className = 'dot size-2 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgb(16_185_129/0.18)]';
+      return;
+    }
+    dot.className = 'dot size-2 rounded-full bg-peony';
+    if (today && min < toMin(today[0])) { label.textContent = `Zavřeno · otevíráme v ${human(today[0])}`; return; }
+    for (let i = 1; i <= 7; i++) {
+      const d = new Date(now.getTime() + i * 864e5);
+      const h = hoursFor(d);
+      if (h) {
+        const when = i === 1 ? 'zítra' : new Intl.DateTimeFormat('cs-CZ', { weekday: 'long', timeZone: 'Europe/Prague' }).format(d);
+        label.textContent = `Zavřeno · otevíráme ${when} v ${human(h[0])}`;
+        return;
+      }
+    }
+  }
+  document.querySelectorAll<HTMLElement>('.open-status').forEach(render);
+</script>

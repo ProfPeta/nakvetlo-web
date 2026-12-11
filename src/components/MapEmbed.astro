@@ -1,0 +1,25 @@
+---
+// Mapa se načte až po kliknutí – žádné cookies třetích stran bez souhlasu (GDPR).
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+interface Props { class?: string; }
+const { class: cls = '' } = Astro.props;
+const src = `https://www.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=16&output=embed`;
+---
+<div class:list={['map-embed relative bg-paper-3', cls]} data-src={src}>
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,var(--color-paper-2),var(--color-paper-3))]"></div>
+  <div class="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
+    <span class="flex size-14 items-center justify-center rounded-full bg-brand text-paper"><Icon name="pin" class="size-6" /></span>
+    <p class="font-display text-2xl">Evropská 28, Liboc</p>
+    <p class="max-w-xs text-sm text-ink-soft">Kousek od zastávky Divoká Šárka (tram, bus).</p>
+    <button type="button" class="btn-ghost bg-paper">Zobrazit mapu</button>
+    <p class="max-w-xs text-xs text-ink-soft">Po kliknutí se načte Google Mapy.</p>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.map-embed').forEach((el) => {
+    el.querySelector('button')?.addEventListener('click', () => {
+      el.innerHTML = `<iframe src="${el.dataset.src}" title="Mapa – Nakvetlo" class="absolute inset-0 h-full w-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    });
+  });
+</script>

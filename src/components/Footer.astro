@@ -1,0 +1,43 @@
+---
+import { site, hoursSummary, services } from '../data/site';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+<footer class="mt-24 bg-brand text-paper/80">
+  <div class="container-x grid gap-12 py-16 md:grid-cols-12">
+    <div class="md:col-span-4">
+      <p class="font-display text-4xl italic text-paper">Nakvetlo<span class="text-peony-soft not-italic">.</span></p>
+      <p class="mt-4 max-w-xs">{site.tagline}. Kytice, rostliny, věnce a floristika na každou příležitost.</p>
+      <div class="mt-6 flex gap-3">
+        <a href={site.social.instagram} class="flex size-10 items-center justify-center rounded-full border border-paper/25 hover:bg-paper/10" aria-label="Instagram"><Icon name="instagram" class="size-5" /></a>
+        <a href={site.social.facebook} class="flex size-10 items-center justify-center rounded-full border border-paper/25 hover:bg-paper/10" aria-label="Facebook"><Icon name="facebook" class="size-5" /></a>
+      </div>
+    </div>
+    <div class="md:col-span-3">
+      <h2 class="eyebrow !text-paper/60">Nabídka</h2>
+      <ul class="mt-4 space-y-2">
+        {services.map((s) => <li><a class="hover:text-paper" href={`/sluzby/${s.slug}`}>{s.title}</a></li>)}
+      </ul>
+    </div>
+    <div class="md:col-span-2">
+      <h2 class="eyebrow !text-paper/60">Otevřeno</h2>
+      <dl class="mt-4 space-y-2 text-sm">
+        {hoursSummary.map((h) => <div><dt class="text-paper/60">{h.label}</dt><dd class="text-paper">{h.value}</dd></div>)}
+      </dl>
+    </div>
+    <div class="md:col-span-3">
+      <h2 class="eyebrow !text-paper/60">Kontakt</h2>
+      <address class="mt-4 space-y-2 not-italic">
+        <p>{site.address.street}<br />{site.address.zip} {site.address.city} – {site.address.district}</p>
+        <p><a class="hover:text-paper" href={site.phoneHref}>{site.phone}</a></p>
+        <p><a class="hover:text-paper" href={`mailto:${site.email}`}>{site.email}</a></p>
+      </address>
+    </div>
+  </div>
+  <div class="border-t border-paper/10">
+    <div class="container-x flex flex-col gap-2 py-6 text-xs text-paper/50 sm:flex-row sm:justify-between">
+      <p>© {year} {site.legalName}</p>
+      <p><a href="/ochrana-osobnich-udaju" class="hover:text-paper">Ochrana osobních údajů</a></p>
+    </div>
+  </div>
+</footer>

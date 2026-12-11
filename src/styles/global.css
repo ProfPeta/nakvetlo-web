@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/inter/index.css';
+
+@theme {
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  /* Paleta vychází z původního webu (kraft papír + hnědá), jen čistší a s akcentem pivoňky */
+  --color-paper: #f7f1e8;
+  --color-paper-2: #efe5d5;
+  --color-paper-3: #e4d5bd;
+  --color-ink: #2b1a10;
+  --color-ink-soft: #6a5444;
+  --color-brand: #4e250a;
+  --color-brand-2: #6b3a1a;
+  --color-peony: #a8325e;
+  --color-peony-soft: #f3dbe2;
+  --color-sage: #66745a;
+  --color-sage-soft: #dfe5d6;
+
+  --radius-arch: 999px 999px 1.25rem 1.25rem;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' 100, 'WONK' 0;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-peony); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--color-peony-soft); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@utility container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+@utility eyebrow { font-family: var(--font-sans); font-variation-settings: normal; letter-spacing: 0.18em; @apply text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft; }
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-medium transition-[background-color,color,transform] duration-200 active:scale-[0.98];
+}
+@utility btn-primary { @apply btn bg-brand text-paper hover:bg-brand-2; }
+@utility btn-ghost { @apply btn border border-ink/15 text-ink hover:bg-ink/5; }
+@utility btn-light { @apply btn bg-paper text-brand hover:bg-white; }
+@utility link-u { @apply underline decoration-ink/25 underline-offset-4 transition-colors hover:decoration-peony; }

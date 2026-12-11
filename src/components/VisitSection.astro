@@ -1,0 +1,29 @@
+---
+import { site, hoursSummary } from '../data/site';
+import Icon from './Icon.astro';
+import OpenStatus from './OpenStatus.astro';
+import MapEmbed from './MapEmbed.astro';
+---
+<section class="container-x pt-24 md:pt-32" aria-labelledby="navsteva">
+  <div class="grid gap-10 overflow-hidden rounded-[2rem] bg-paper-2 lg:grid-cols-2">
+    <div class="p-8 sm:p-12 lg:p-16">
+      <p class="eyebrow">Přijďte se podívat</p>
+      <h2 id="navsteva" class="mt-3 text-4xl sm:text-5xl">Najdete nás v Liboci</h2>
+      <OpenStatus class="mt-5" />
+      <dl id="oteviraci-doba" class="mt-8 scroll-mt-24 divide-y divide-ink/10 border-y border-ink/10">
+        {hoursSummary.map((h) => <div class="flex justify-between py-3"><dt class="text-ink-soft">{h.label}</dt><dd class="font-medium tabular-nums">{h.value}</dd></div>)}
+      </dl>
+      <ul class="mt-8 space-y-3">
+        <li class="flex gap-3"><Icon name="pin" class="mt-0.5 size-5 text-sage" /><span>{site.address.street}, {site.address.zip} {site.address.city} – {site.address.district}</span></li>
+        <li class="flex gap-3"><Icon name="car" class="mt-0.5 size-5 text-sage" /><span>{site.parking}</span></li>
+        <li class="flex gap-3"><Icon name="phone" class="mt-0.5 size-5 text-sage" /><a class="link-u" href={site.phoneHref}>{site.phone}</a></li>
+        <li class="flex gap-3"><Icon name="mail" class="mt-0.5 size-5 text-sage" /><a class="link-u" href={`mailto:${site.email}`}>{site.email}</a></li>
+      </ul>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={site.mapsUrl} class="btn-primary" target="_blank" rel="noopener"><Icon name="pin" class="size-4" />Navigovat</a>
+        <a href={site.wolt} class="btn-ghost" target="_blank" rel="noopener">Rozvoz přes Wolt</a>
+      </div>
+    </div>
+    <MapEmbed class="min-h-[360px] lg:min-h-full" />
+  </div>
+</section>

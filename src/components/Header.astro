@@ -1,0 +1,46 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+import OpenStatus from './OpenStatus.astro';
+const nav = [
+  { href: '/sluzby', label: 'Nabídka' },
+  { href: '/sluzby/svatby', label: 'Svatby' },
+  { href: '/galerie', label: 'Galerie' },
+  { href: '/#o-nas', label: 'O nás' },
+  { href: '/kontakt', label: 'Kontakt' },
+];
+const path = Astro.url.pathname;
+---
+<header class="sticky top-0 z-40 border-b border-ink/10 bg-paper/85 backdrop-blur-md">
+  <div class="container-x flex h-16 items-center justify-between gap-6 md:h-[72px]">
+    <a href="/" class="font-display text-[26px] italic leading-none text-brand" aria-label="Nakvetlo – úvod">
+      Nakvetlo<span class="text-peony not-italic">.</span>
+    </a>
+
+    <nav aria-label="Hlavní menu" class="hidden lg:block">
+      <ul class="flex items-center gap-8 text-[15px]">
+        {nav.map((n) => (
+          <li><a href={n.href} class:list={['transition-colors hover:text-peony', path.startsWith(n.href) && n.href !== '/#o-nas' ? 'text-peony' : '']}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <span class="hidden xl:block"><OpenStatus /></span>
+      <a href={site.phoneHref} class="btn-primary !py-2.5 !px-4 text-sm">
+        <Icon name="phone" class="size-4" /><span class="hidden sm:inline">{site.phone.replace('+420 ', '')}</span><span class="sm:hidden">Zavolat</span>
+      </a>
+      <details class="group relative lg:hidden">
+        <summary class="flex size-10 cursor-pointer list-none items-center justify-center rounded-full border border-ink/15 [&::-webkit-details-marker]:hidden" aria-label="Menu">
+          <Icon name="menu" class="size-5 group-open:hidden" /><Icon name="x" class="hidden size-5 group-open:block" />
+        </summary>
+        <div class="absolute right-0 top-12 w-64 rounded-2xl border border-ink/10 bg-paper p-3 shadow-xl shadow-ink/10">
+          <ul class="flex flex-col">
+            {nav.map((n) => <li><a href={n.href} class="block rounded-lg px-3 py-2.5 text-lg font-display hover:bg-paper-2">{n.label}</a></li>)}
+          </ul>
+          <div class="mt-2 border-t border-ink/10 px-3 pt-3"><OpenStatus /></div>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,29 @@
+---
+// Masonry galerie + lightbox přes nativní <dialog>. Bez knihoven.
+import { Image, getImage } from 'astro:assets';
+interface Props { images: ImageMetadata[]; alt: string; }
+const { images, alt } = Astro.props;
+const large = await Promise.all(images.map((src) => getImage({ src, width: 1400, format: 'webp' })));
+---
+<div class="gallery columns-2 gap-3 sm:gap-4 lg:columns-3 [&>*]:mb-3 sm:[&>*]:mb-4">
+  {images.map((img, i) => (
+    <button type="button" class="block w-full break-inside-avoid overflow-hidden rounded-2xl bg-paper-2" data-full={large[i].src} aria-label={`Zvětšit fotku ${i + 1}`}>
+      <Image src={img} alt={`${alt} – ukázka ${i + 1}`} widths={[360, 540, 720]} sizes="(min-width: 1024px) 33vw, 50vw" class="w-full transition-transform duration-500 hover:scale-[1.03]" />
+    </button>
+  ))}
+</div>
+<dialog class="lightbox m-auto max-h-[92dvh] max-w-[92vw] bg-transparent p-0 backdrop:bg-ink/85 backdrop:backdrop-blur-sm">
+  <form method="dialog" class="relative">
+    <img src="" alt="" class="max-h-[92dvh] max-w-[92vw] rounded-xl object-contain" />
+    <button class="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full bg-paper/90 text-ink" aria-label="Zavřít">✕</button>
+  </form>
+</dialog>
+<script>
+  document.querySelectorAll<HTMLElement>('.gallery').forEach((g) => {
+    const dlg = g.nextElementSibling as HTMLDialogElement;
+    const img = dlg.querySelector('img')!;
+    g.querySelectorAll<HTMLButtonElement>('button[data-full]').forEach((b) =>
+      b.addEventListener('click', () => { img.src = b.dataset.full!; img.alt = b.querySelector('img')?.alt ?? ''; dlg.showModal(); }));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  });
+</script>

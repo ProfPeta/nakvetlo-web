@@ -1,0 +1,75 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site, weeklyHours, specialHours } from '../data/site';
+import heroImg from '../assets/photos/hero-1.jpg';
+
+interface Props { title: string; description: string; image?: ImageMetadata; jsonLd?: object[]; }
+const { title, description, image = heroImg, jsonLd = [] } = Astro.props;
+const fullTitle = title.includes('Nakvetlo') ? title : `${title} | Nakvetlo – květinářství Praha 6`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+
+const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const year = new Date().getFullYear();
+const florist = {
+  '@context': 'https://schema.org',
+  '@type': 'Florist',
+  '@id': `${Astro.site}#florist`,
+  name: 'Nakvetlo – květinářství',
+  legalName: site.legalName,
+  url: Astro.site?.toString(),
+  telephone: site.phone,
+  email: site.email,
+  image: new URL(og.src, Astro.site).toString(),
+  priceRange: '$$',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    postalCode: site.address.zip.replace(' ', ''),
+    addressLocality: 'Praha 6 – Liboc',
+    addressCountry: 'CZ',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  openingHoursSpecification: [
+    ...Object.entries(weeklyHours).filter(([, h]) => h).map(([d, h]) => ({
+      '@type': 'OpeningHoursSpecification', dayOfWeek: dayNames[+d], opens: h![0], closes: h![1],
+    })),
+    ...Object.entries(specialHours).map(([k, h]) => ({
+      '@type': 'OpeningHoursSpecification', validFrom: `${year}-${k}`, validThrough: `${year}-${k}`,
+      ...(h ? { opens: h[0], closes: h[1] } : { opens: '00:00', closes: '00:00' }),
+    })),
+  ],
+  sameAs: [site.social.instagram, site.social.facebook],
+};
+---
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#f7f1e8" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="cs_CZ" />
+  <meta property="og:site_name" content="Nakvetlo" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL(og.src, Astro.site)} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <script type="application/ld+json" set:html={JSON.stringify([florist, ...jsonLd])} />
+</head>
+<body class="min-h-dvh">
+  <a href="#obsah" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-paper focus:px-4 focus:py-2">Přeskočit na obsah</a>
+  <Header />
+  <main id="obsah"><slot /></main>
+  <Footer />
+</body>
+</html>

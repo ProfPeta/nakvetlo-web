@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Gallery from '../../components/Gallery.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import OpenStatus from '../../components/OpenStatus.astro';
+import { services, site, type Service } from '../../data/site';
+import { photos } from '../../data/photos';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const imgs = photos(s.folder);
+const cover = imgs[s.cover - 1];
+const others = services.filter((o) => o.slug !== s.slug).slice(0, 4);
+const topic = { svatby: 'svatba', 'smutecni-floristika': 'smutecni' }[s.slug] ?? 'jine';
+const breadcrumbs = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Nabídka', item: new URL('/sluzby', Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: s.title, item: new URL(`/sluzby/${s.slug}`, Astro.site).toString() },
+  ],
+};
+---
+<Base title={`${s.title} – Praha 6`} description={`${s.lead} Květinářství Nakvetlo, Evropská 28, Praha 6 – Liboc.`} image={cover} jsonLd={[breadcrumbs]}>
+  <section class="container-x grid gap-10 pt-8 md:pt-14 lg:grid-cols-12 lg:gap-16">
+    <div class="lg:col-span-6 lg:py-8">
+      <nav aria-label="Drobečková navigace" class="text-sm text-ink-soft"><a href="/sluzby" class="link-u">Nabídka</a> <span class="mx-1.5">/</span> {s.title}</nav>
+      <h1 class="mt-6 text-5xl leading-[1.05] sm:text-6xl">{s.title}</h1>
+      <p class="mt-6 text-xl text-ink">{s.lead}</p>
+      {s.body.map((p) => <p class="mt-4 text-lg text-ink-soft">{p}</p>)}
+      {s.slug === 'kytice' && (
+        <p class="mt-6 inline-flex rounded-full bg-peony-soft px-4 py-2 text-sm text-peony">Kytice od {site.priceFrom.bouquet} Kč · květinové boxy od {site.priceFrom.box} Kč</p>
+      )}
+      <div class="mt-8 flex flex-wrap gap-3">
+        {s.cta === 'inquiry'
+          ? <a href={`/kontakt?tema=${topic}#poptavka`} class="btn-primary">Poslat poptávku <Icon name="arrow" class="size-4" /></a>
+          : <a href={site.mapsUrl} class="btn-primary" target="_blank" rel="noopener"><Icon name="pin" class="size-4" />Navigovat do prodejny</a>}
+        <a href={site.phoneHref} class="btn-ghost"><Icon name="phone" class="size-4" />{site.phone}</a>
+        {s.slug === 'kytice' && <a href={site.wolt} class="btn-ghost" target="_blank" rel="noopener">Doručit přes Wolt</a>}
+      </div>
+      <OpenStatus class="mt-6" />
+    </div>
+    <div class="lg:col-span-6">
+      <Image src={cover} alt={s.title} widths={[480, 720, 960]} sizes="(min-width: 1024px) 45vw, 100vw" loading="eager" fetchpriority="high"
+        class="aspect-[4/5] w-full rounded-[var(--radius-arch)] object-cover" />
+    </div>
+  </section>
+
+  <section class="container-x pt-20 md:pt-28" aria-labelledby="ukazky">
+    <h2 id="ukazky" class="text-3xl sm:text-4xl">Ukázky naší práce</h2>
+    <p class="mt-2 text-ink-soft">Každý kus je originál – podle sezóny a dostupných květin se může lišit.</p>
+    <div class="mt-8"><Gallery images={imgs.filter((_, i) => i !== s.cover - 1)} alt={s.title} /></div>
+  </section>
+
+  <section class="container-x pt-20 md:pt-28">
+    <h2 class="text-3xl sm:text-4xl">Mohlo by vás zajímat</h2>
+    <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">{others.map((o) => <ServiceCard s={o} />)}</div>
+  </section>
+</Base>

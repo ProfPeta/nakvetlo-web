@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import type { Service } from '../data/site';
+import { photos } from '../data/photos';
+import Icon from './Icon.astro';
+interface Props { s: Service; priority?: boolean; }
+const { s, priority = false } = Astro.props;
+const img = photos(s.folder)[s.cover - 1];
+---
+<a href={`/sluzby/${s.slug}`} class="group block">
+  <div class="relative overflow-hidden rounded-2xl bg-paper-2">
+    <Image src={img} alt={s.title} widths={[360, 540, 720]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+      class="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+      loading={priority ? 'eager' : 'lazy'} />
+    {s.seasonal && <span class="absolute left-3 top-3 rounded-full bg-paper/90 px-3 py-1 text-xs font-medium text-brand backdrop-blur">Teď v sezóně</span>}
+  </div>
+  <div class="mt-4 flex items-start justify-between gap-4">
+    <div>
+      <h3 class="text-lg font-medium leading-snug sm:text-xl">{s.title}</h3>
+      <p class="mt-1 hidden text-[15px] text-ink-soft sm:block">{s.short}</p>
+    </div>
+    <Icon name="arrow" class="mt-1.5 hidden size-5 shrink-0 sm:block text-ink-soft transition-transform group-hover:translate-x-1 group-hover:text-peony" />
+  </div>
+</a>
